@@ -29,7 +29,7 @@ changes the compiled bytes and re-keys every zone.
 | Live owner identity | `3f8411470c801051120a0ff14b5ab571c5660df42c17bc72677c37f2505c27b0` |
 | Live zone (v6 instance) | `5vwEEpEBENdqKCVsHH1qqtyZ8rtP7pA2jFroSTBWB4dL` — dormant `selfName` `Dad`, root, one mutual child `Tim` |
 | Live site | version `1794165577`, bundle `assets/index-BOVBbO03.js` (+ lazy map/picker/labels/50m-world chunks), 15 files; candidate WASM served and identical on all four nodes |
-| Tooling | `freenet` 0.2.155 (`5aa241a`), `fdev` 0.3.317; CI pin `FREENET_VERSION` 0.2.155 |
+| Tooling | `freenet` 0.2.158 (`71657db`), `fdev` 0.3.320; CI pin `FREENET_VERSION` 0.2.158 |
 | Local node | `:7510` stopped, loopback-only. When started it will not fetch the live site; run `fdev --port 7510 website update --key number-local ui/dist` |
 | Artifacts | `published/manifest.json` is the source of truth for the address |
 | Last UI publish | 2026-11-08; site `1794165577`, 1:50m world lazily swapped in above zoom 5; map page (place-tab fix, detail, inline assignment); P4f admission code + P4e watch unchanged; delegate v13 and contract unchanged |
@@ -999,7 +999,7 @@ candidate 24, UI 652, offline e2e 41, `verify-merge` 14 laws / 0 violations.
 ## Live four-node test bed
 
 VPS `unstate.ca`, APIs through local SSH forwards; four `freenet network`
-services running as `paul` from `~/.local/bin/freenet` (0.2.155).
+services running as `paul` from `~/.local/bin/freenet` (0.2.158).
 
 | Node | Unit | Ports | Role / owner |
 |---|---|---|---|
@@ -1011,8 +1011,8 @@ services running as `paul` from `~/.local/bin/freenet` (0.2.155).
 A/B/C keep data, config and logs under `/var/lib/freenet-nodeN/`; D uses the
 default `~/.local/share/freenet`.
 
-Last full topology and readiness check **2026-11-08: all four READY** on
-freenet 0.2.155 (v12 delegate, Background granted, scanning, subscribed; 7509 re-armed with the #22
+Last full topology and readiness check **2026-11-16: all four READY** on
+freenet 0.2.158 (v13 delegate, Background granted, scanning, subscribed; 7509 re-armed with the #22
 unregister + app-origin reinstall workaround). Earlier, D was Configured but
 inert. A delegate re-key means each zone must be opened once so the seed
 migrates; v10→v11 was done on 2026-11-07 without changing owners or addresses.
@@ -1033,6 +1033,17 @@ wake-ups — the app-origin install from the site does.
 ## Done
 
 Newest first. Earlier work is summarised by commit; `git log` has the detail.
+
+**2026-11-16 — freenet 0.2.158 upgrade**
+- Local and VPS `freenet`/`fdev` upgraded from 0.2.155/0.3.317 to
+  0.2.158 (`71657db`) / 0.3.320 from the release tarballs; SHA-256 checked
+  against `SHA256SUMS.txt`, `.0.2.155.bak` kept on both hosts.
+- Restarted all four VPS services without interactive sudo: D is
+  `Restart=always` (SIGTERM), A/B/C are `Restart=on-failure` (SIGKILL); systemd
+  restarted each on the new binary (verified via `/proc/<pid>/exe` and
+  `/v1/version`).
+- `readiness.mjs`: all four READY on 0.2.158, same owners and addresses.
+- CI pin moved to 0.2.158.
 
 **2026-11-08 — Lazy 1:50m world (site `1794165577`)**
 - Vendored `countries-50m.json` from world-atlas@2 (756,420 bytes, sha256
@@ -1385,9 +1396,10 @@ Newest first. **Never remove an entry**; the record gate and
   restart needs interactive sudo (`sudo systemctl restart freenet freenet-node2
   freenet-node3 freenet-node4`).
 - Nodes were upgraded from freenet 0.2.151 to 0.2.153 on 2026-11-01, then to
-  0.2.155 (`5aa241a`, fdev 0.3.317) on 2026-11-08. Old binaries are kept as
-  `~/.local/bin/{freenet,fdev}.0.2.151.bak` and `.0.2.153.bak` on both hosts.
-  CI pins 0.2.155.
+  0.2.155 (`5aa241a`, fdev 0.3.317) on 2026-11-08, then to 0.2.158
+  (`71657db`, fdev 0.3.320) on 2026-11-16. Old binaries are kept as
+  `~/.local/bin/{freenet,fdev}.0.2.151.bak`, `.0.2.153.bak` and `.0.2.155.bak`
+  on both hosts. CI pins 0.2.158.
 - `sudo systemctl restart` needs interactive authentication. The units restart
   themselves: `freenet.service` is `Restart=always`, the three workers are
   `Restart=on-failure`, so after replacing the binary `kill -TERM` the D PID and
